@@ -1,10 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'firebase_options.dart';
+import 'features/auth/views/auth_gate.dart';
+import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'domain/entities/transaction.dart';
 import 'features/transactions/viewmodels/transactions_viewmodel.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(
     const ProviderScope(
       child: FinanceTrackerApp(),
@@ -34,7 +41,7 @@ class FinanceTrackerApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const HomeScreen(),
+      home: const AuthGate(home: HomeScreen()),
     );
   }
 }
@@ -55,7 +62,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       isScrollControlled: true,
       builder: (_) {
-        return AddEditTransactionSheet(existingTransaction: existingTransaction);
+        return AddEditTransactionSheet(
+            existingTransaction: existingTransaction);
       },
     );
   }
@@ -86,9 +94,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Finance Tracker (MVVM + Riverpod + Sqflite)'),
+        title: const Text('Finance Tracker'),
         centerTitle: true,
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () => ref.read(authViewModelProvider.notifier).signOut(),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
       ),
       body: transactionsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -160,8 +175,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         style: theme.textTheme.bodySmall),
                                     Text(
                                       '\$${(totalIncome / 100.0).toStringAsFixed(2)}',
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.bold,
                                         color: Colors.green.shade700,
                                       ),
@@ -187,8 +202,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         style: theme.textTheme.bodySmall),
                                     Text(
                                       '\$${(totalExpense / 100.0).toStringAsFixed(2)}',
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.bold,
                                         color: Colors.red.shade700,
                                       ),
