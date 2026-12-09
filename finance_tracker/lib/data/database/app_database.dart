@@ -7,7 +7,7 @@ class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._();
   static const _databaseName = 'finance_tracker.db';
-  static const _databaseVersion = 2;
+  static const _databaseVersion = 3;
 
   Database? _database;
 
@@ -29,13 +29,16 @@ class AppDatabase {
         await db.execute('''
           CREATE TABLE transactions (
             id TEXT PRIMARY KEY,
+            userId TEXT,
             title TEXT NOT NULL,
             amount INTEGER NOT NULL,
             date TEXT NOT NULL,
             type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
             category TEXT NOT NULL,
             note TEXT,
-            isSynced INTEGER NOT NULL DEFAULT 0
+            isSynced INTEGER NOT NULL DEFAULT 0,
+            isDeleted INTEGER NOT NULL DEFAULT 0,
+            updatedAt INTEGER NOT NULL DEFAULT 0
           )
         ''');
         await db.execute(
@@ -44,16 +47,33 @@ class AppDatabase {
         await db.execute(
           'CREATE INDEX transactions_category_index ON transactions(category)',
         );
+        await db.execute(
+          'CREATE INDEX transactions_user_index ON transactions(userId)',
+        );
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
-          // Version 1 stored amounts as currency units. Version 2 stores minor
-          // units (paisa/cents) as integers to avoid floating-point rounding.
           await db.execute('ALTER TABLE transactions ADD COLUMN note TEXT');
           await db.execute('''
             UPDATE transactions
             SET amount = CAST(ROUND(amount * 100) AS INTEGER)
           ''');
+        }
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE transactions ADD COLUMN userId TEXT');
+          await db.execute(
+            'ALTER TABLE transactions ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0',
+          );
+          await db.execute(
+            'ALTER TABLE transactions ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0',
+          );
+          await db.execute('''
+            UPDATE transactions
+            SET updatedAt = CAST(strftime('%s', date) AS INTEGER) * 1000
+          ''');
+          await db.execute(
+            'CREATE INDEX transactions_user_index ON transactions(userId)',
+          );
         }
       },
     );

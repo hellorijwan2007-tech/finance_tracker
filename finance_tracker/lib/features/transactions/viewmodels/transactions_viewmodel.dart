@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../domain/entities/transaction.dart';
 import '../../../data/repositories/transaction_repository.dart';
 
@@ -17,7 +18,8 @@ class TransactionsViewModel extends AsyncNotifier<List<Transaction>> {
   @override
   Future<List<Transaction>> build() async {
     _repository = ref.read(transactionRepositoryProvider);
-    return await _repository.getTransactions();
+    await _repository.syncPendingChanges();
+    return _repository.getTransactions();
   }
 
   Future<void> loadTransactions({
@@ -28,13 +30,16 @@ class TransactionsViewModel extends AsyncNotifier<List<Transaction>> {
     DateTime? to,
   }) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _repository.getTransactions(
-          search: search,
-          type: type,
-          category: category,
-          from: from,
-          to: to,
-        ));
+    state = await AsyncValue.guard(() async {
+      await _repository.syncPendingChanges();
+      return _repository.getTransactions(
+        search: search,
+        type: type,
+        category: category,
+        from: from,
+        to: to,
+      );
+    });
   }
 
   Future<void> addTransaction(Transaction transaction) async {
