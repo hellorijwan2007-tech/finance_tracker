@@ -13,6 +13,7 @@ A Flutter personal finance tracker using Firebase Authentication, Cloud Firestor
 - Pending offline writes are retried on the next app load or transaction refresh.
 - Deletion tombstones propagate deletes to other devices.
 - Riverpod state management.
+- Nepalese rupee (NPR) display with paisa-precision storage and Indian/Nepal-style digit grouping.
 
 ## Tech stack
 
