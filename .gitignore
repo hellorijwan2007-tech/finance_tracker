@@ -1,0 +1,18 @@
+# Local IDE and build state
+.idea/
+.gradle/
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/local.properties
+**/Generated.xcconfig
+**/ephemeral/
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+**/*.jks
+**/*.keystore
+**/google-services.json
