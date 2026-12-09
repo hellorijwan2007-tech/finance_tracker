@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/utils/currency_formatter.dart';
 import 'firebase_options.dart';
 import 'features/auth/views/auth_gate.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
@@ -148,7 +150,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '\$${(totalBalance / 100.0).toStringAsFixed(2)}',
+                          formatNprAmount(totalBalance),
                           style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: theme.colorScheme.onPrimaryContainer,
@@ -174,7 +176,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Text('Income',
                                         style: theme.textTheme.bodySmall),
                                     Text(
-                                      '\$${(totalIncome / 100.0).toStringAsFixed(2)}',
+                                      formatNprAmount(totalIncome),
                                       style:
                                           theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.bold,
@@ -201,7 +203,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Text('Expenses',
                                         style: theme.textTheme.bodySmall),
                                     Text(
-                                      '\$${(totalExpense / 100.0).toStringAsFixed(2)}',
+                                      formatNprAmount(totalExpense),
                                       style:
                                           theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.bold,
@@ -336,7 +338,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   '${tx.category} • ${tx.date.day}/${tx.date.month}/${tx.date.year}${tx.note != null && tx.note!.isNotEmpty ? ' • ${tx.note}' : ''}',
                                 ),
                                 trailing: Text(
-                                  '${isIncome ? '+' : '-'}\$${(tx.amount / 100.0).toStringAsFixed(2)}',
+                                  '${isIncome ? '+' : '-'}${formatNprAmount(tx.amount)}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: isIncome ? Colors.green : Colors.red,
@@ -514,13 +516,13 @@ class _AddEditTransactionSheetState
             controller: _amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: 'Amount (\$)',
+              labelText: 'Amount (रु)',
               border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _selectedCategory,
+            initialValue: _selectedCategory,
             decoration: const InputDecoration(
               labelText: 'Category',
               border: OutlineInputBorder(),
